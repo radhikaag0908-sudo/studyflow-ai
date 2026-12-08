@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow AI — Student Productivity Assistant</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">SF</div>
+        <div>
+          <div class="brand-title">StudyFlow AI</div>
+          <div class="brand-subtitle">Student Productivity</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="assignments">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>Assignments</span>
+        </button>
+        <button class="nav-item" data-view="reminders">
+          <span class="nav-icon" aria-hidden="true">⏰</span>
+          <span>Deadline Reminders</span>
+          <span id="nav-reminder-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="planner">
+          <span class="nav-icon" aria-hidden="true">🗓️</span>
+          <span>Daily Study Planner</span>
+        </button>
+        <button class="nav-item" data-view="tracker">
+          <span class="nav-icon" aria-hidden="true">✅</span>
+          <span>Task Tracker</span>
+        </button>
+        <button class="nav-item" data-view="ai">
+          <span class="nav-icon" aria-hidden="true">✨</span>
+          <span>AI Study Advisor</span>
+        </button>
+      </nav>
+
+      <!-- Mini Focus Timer in Sidebar -->
+      <div class="sidebar-widget timer-widget">
+        <div class="widget-header">
+          <span>Focus Timer</span>
+          <span id="sidebar-timer-mode" class="pill pill-muted">25m Focus</span>
+        </div>
+        <div id="sidebar-timer-display" class="mini-timer-clock">25:00</div>
+        <div class="mini-timer-actions">
+          <button id="sidebar-timer-toggle" class="btn btn-sm btn-primary">Start</button>
+          <button id="sidebar-timer-reset" class="btn btn-sm btn-ghost">Reset</button>
+        </div>
+      </div>
+
+      <!-- Demo Data Clarity & Control Widget -->
+      <div class="sidebar-widget demo-widget">
+        <div class="widget-header">
+          <span>Sample Demo Data</span>
+          <span id="demo-count-pill" class="pill pill-demo">0 items</span>
+        </div>
+        <p class="demo-note">
+          Items marked <span class="badge badge-demo">Sample</span> are pre-loaded examples. Your entries are marked <span class="badge badge-user">Personal</span>.
+        </p>
+        <div class="demo-actions">
+          <button id="clear-demo-btn" class="btn btn-sm btn-outline-danger">Clear Sample Data</button>
+          <button id="restore-demo-btn" class="btn btn-sm btn-ghost hidden">Restore Samples</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+          <div>
+            <h1 id="page-title" class="page-title">Student Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Your live academic overview and daily priorities</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="topbar-reminders-btn" class="btn btn-ghost" title="View deadline alerts">
+            <span>🔔 Alerts</span>
+            <span id="topbar-alert-count" class="pill pill-danger hidden">0</span>
+          </button>
+          <button id="quick-add-assignment-btn" class="btn btn-primary">+ New Assignment</button>
+        </div>
+      </header>
+
+      <main id="view-container" class="view-container">
+        <div class="loading-state">Loading your workspace...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Assignment Modal -->
+  <div id="assignment-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-close-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">New Assignment</h2>
+        <button id="modal-close-btn" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="assignment-form" class="form-stack">
+        <input type="hidden" id="assignment-id" />
+        <div class="form-group">
+          <label for="assignment-title">Assignment Title *</label>
+          <input type="text" id="assignment-title" required placeholder="e.g., Data Structures Lab 3" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="assignment-course">Course / Subject *</label>
+            <input type="text" id="assignment-course" required placeholder="e.g., CS 201 - Data Structures" />
+          </div>
+          <div class="form-group">
+            <label for="assignment-due">Due Date &amp; Time *</label>
+            <input type="datetime-local" id="assignment-due" required />
+          </div>
+        </div>
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="assignment-priority">Priority</label>
+            <select id="assignment-priority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="assignment-hours">Est. Hours</label>
+            <input type="number" id="assignment-hours" min="0.5" max="100" step="0.5" value="2" />
+          </div>
+          <div class="form-group">
+            <label for="assignment-status">Status</label>
+            <select id="assignment-status">
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="assignment-notes">Notes (optional)</label>
+          <textarea id="assignment-notes" rows="3" placeholder="Key requirements, rubric notes, or references..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="modal-cancel-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="modal-save-btn" class="btn btn-primary">Save Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
